@@ -1,0 +1,25 @@
+# Local executable and compiler outputs
+/m5gemma4
+/build_*.o
+*.o
+*.air
+*.metallib
+*.metallibsym
+*.dia
+
+# Model assets and local model directories
+/weights/
+*.safetensors
+/model/
+/models/
+
+# Local benchmark output
+/bench_results/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# macOS metadata
+.DS_Store
