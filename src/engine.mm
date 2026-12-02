@@ -1501,6 +1501,13 @@ double M5Gemma4Engine::load_mtp(const std::string& mtp_path, bool layers_4bit) {
 bool M5Gemma4Engine::has_mtp() const { return impl_->mtp_loaded; }
 void M5Gemma4Engine::reset_kv_cache() { impl_->pos = 0; }
 
+void M5Gemma4Engine::rewind_kv_cache(uint32_t new_pos) {
+    if (new_pos > impl_->pos) {
+        throw std::out_of_range("KV cache rewind target exceeds current_pos()");
+    }
+    impl_->pos = new_pos;
+}
+
 int32_t M5Gemma4Engine::forward(const std::vector<int32_t>& tokens,
                                 bool need_logits,
                                 StepTiming* timing,
