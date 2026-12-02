@@ -70,6 +70,12 @@ public:
 
     void reset_kv_cache();
 
+    // Retains cached tokens [0, new_pos) in O(1). Throws std::out_of_range
+    // if new_pos exceeds current_pos(). The next forward starts at new_pos.
+    // Hidden states and logits are scratch outputs from previous calls.
+    // When editing a bidirectional image span, rewind to its first soft token.
+    void rewind_kv_cache(uint32_t new_pos);
+
     // Standard forward pass (Prefill with Metal 4 NAX matmul2d, or Decode T=1).
     // Returns greedy next token ID; last token's post-norm hidden state stays at norm_buf[tokens.size()-1].
     int32_t forward(const std::vector<int32_t>& tokens,
@@ -79,6 +85,12 @@ public:
 
     // Drafts with MTP or uses the supplied continuation. One batch verifies the
     // draft and returns its accepted prefix plus a correction or bonus token.
+    // last_tok is the first uncached token. Only MTP uses src_hidden_idx,
+    // an index relative to the start of the current norm_buf scratch output.
+    // It must select the last cached token's hidden state.
+    // If that state is unavailable after rewinding to new_pos > 0, rewind one
+    // more position to new_pos - 1 and replay the token at new_pos - 1 with
+    // forward before using MTP.
     void speculative_step(int32_t last_tok,
                           uint32_t src_hidden_idx,
                           uint32_t draft_k,
